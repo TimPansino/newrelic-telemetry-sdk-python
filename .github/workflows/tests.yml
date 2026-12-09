@@ -41,6 +41,7 @@ jobs:
     if: always() # Always run, even on cancellation or failure
     needs:
       - python
+      - docs
 
     steps:
       - name: Harden Runner
@@ -154,6 +155,43 @@ jobs:
           find . -name "*-results.json" -exec mv {} ./ \;
           uv run --no-project ./.github/scripts/tox-summary.py
 
+  docs:
+    name: Docs Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      UV_PYTHON_PREFERENCE: "only-managed"
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.23.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout Code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # Required by setuptools_scm to determine the package version
+      - name: Fetch Git Tags
+        run: |
+          git fetch --tags origin
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+          python-version: "3.13"
+
+      - name: Build Docs
+        run: |
+          uv run --locked --only-group ci tox run -e docs
+        env:
+          FORCE_COLOR: "true"
+
   python:
     name: Python ${{ matrix.python.version }} Tests
 
@@ -219,12 +257,6 @@ jobs:
           TOX_PREFIX: ${{ matrix.python.tox-prefix }}
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
-
-      - name: Docs
-        run: tox -vv
-        env:
-          TOXENV: docs
-        if: ${{matrix.python.version == 3.9 && matrix.os.startswith('ubuntu')}}
 
       - name: Upload Coverage Artifacts
         uses: actions/upload-artifact@v7.0.2

@@ -28,7 +28,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # uv.lock for the CI tooling and test dependency groups in pyproject.toml
+  # uv.lock for the CI tooling, test, and docs dependency groups in pyproject.toml
   - package-ecosystem: "uv"
     directory: "/"
     schedule:

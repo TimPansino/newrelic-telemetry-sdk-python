@@ -170,30 +170,52 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   docs:
-    runs-on: ubuntu-latest
+    name: Publish Docs
+    needs: publish
+    runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: write # Push built docs to the gh-pages branch
+
+    env:
+      UV_PYTHON_PREFERENCE: "only-managed"
+
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # 7.0.0
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # 6.3.0
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.23.0
         with:
-          python-version: "3.x"
-          architecture: x64
-      - name: Prepare git directory for docs build
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout Code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Required by setuptools_scm to determine the package version
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+          python-version: "3.13"
+
+      # Check out the gh-pages branch as the Sphinx output directory
+      - name: Prepare gh-pages Worktree
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages && \
+          git fetch origin gh-pages
           git worktree add --no-checkout -B gh-pages docs/_build origin/gh-pages
-      - name: Install Dependencies
+
+      - name: Build Docs
         run: |
-          pip install -U pip
-          pip install -U wheel setuptools tox
-      - name: Generate docs
-        run: tox -e docs
-      - name: Publish docs
+          uv run --locked --only-group ci tox run -e docs
+
+      # Amend and force push to keep gh-pages as a single rolling commit
+      - name: Publish Docs
+        working-directory: ./docs/_build
         run: |
           git add --all
           git commit --amend --no-edit --date=now
-          git push -f
-        working-directory: ./docs/_build
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -51,8 +51,8 @@ ci = [
     "coverage",
     "pre-commit",
 ]
-# Test environment dependencies, installed into tox environments by tox-uv
 tests = ["pytest", "pytest-cov"]
+docs = ["sphinx<8", "sphinx_rtd_theme"]
 
 [build-system]
 requires = [
