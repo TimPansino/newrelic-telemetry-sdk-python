@@ -13,9 +13,9 @@
 # limitations under the License.
 
 import pytest
-from tests.utils import CustomMapping
 
 from newrelic_telemetry_sdk.batch import Batch, EventBatch
+from tests.utils import CustomMapping
 
 
 class VerifyLockBatch(Batch):
