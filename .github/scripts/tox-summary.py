@@ -151,7 +151,7 @@ def extract_pytest_counts(result):
                         PYTEST_COUNT_NORMALIZE.get(name, name): int(num)
                         for num, name in PYTEST_COUNT_RE.findall(match.group("summary"))
                     }
-        except Exception:  # noqa: PERF203
+        except Exception:  # noqa: PERF203, S110, BLE001
             pass
 
     return {}

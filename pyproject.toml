@@ -171,6 +171,7 @@ ignore = [
     "PLR0915",  # too-many-statements
     "PYI024",  # collections-named-tuple (not currently using type annotations)
     "TRY003",  # raise-vanilla-args
+    "PLR0917",  # too-many-positional-arguments
     # Ruff recommended linter rules to disable when using formatter
     "COM812",  # missing-trailing-comma
     "COM819",  # prohibited-trailing-comma
