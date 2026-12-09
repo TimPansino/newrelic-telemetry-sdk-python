@@ -173,6 +173,7 @@ jobs:
     name: Publish Docs
     needs: publish
     runs-on: ubuntu-24.04
+    environment: github-pages
     permissions:
       contents: write # Push built docs to the gh-pages branch
 
