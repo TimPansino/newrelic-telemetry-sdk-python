@@ -15,7 +15,7 @@
 import setuptools
 
 setuptools.setup(
-    name="newrelic-telemetry-sdk",
+    name="tpansino-newrelic-telemetry-sdk",
     setup_requires=[
         "setuptools>=77.0.3",
         "setuptools_scm>=6,<11",
