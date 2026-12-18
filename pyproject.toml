@@ -21,7 +21,7 @@ name="newrelic-telemetry-sdk"
 description = "New Relic Telemetry SDK"
 authors = [{name = "New Relic", email = "open-source@newrelic.com"}]
 maintainers = [{name = "New Relic", email = "open-source@newrelic.com"}]
-readme = "README.rst"
+readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
